@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register — ShopXpress</title>
+<link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card" style="max-width:600px">
+    <h1>Create Account</h1>
+    <p class="subtitle">Join ShopXpress and start shopping today</p>
+
+    <div id="reg-error" class="alert alert-danger hidden"></div>
+    <div id="reg-success" class="alert alert-success hidden"></div>
+
+    <form id="reg-form" novalidate>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input class="form-control" id="name" maxlength="50" placeholder="Your full name" required>
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input class="form-control" id="email" type="email" placeholder="you@email.com" required>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Country *</label>
+          <select class="form-control" id="country" required>
+            <option>India</option>
+            <!-- <option>USA</option><option>UK</option><option>Australia</option>
+            <option>Canada</option><option>Germany</option><option>France</option><option>Japan</option> -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label>State *</label>
+          <select class="form-control" id="state" required>
+            <option value="">Select State</option>
+            <option>Madhya Pradesh</option><option>Maharashtra</option><option>Delhi</option>
+            <option>Karnataka</option><option>Tamil Nadu</option><option>Rajasthan</option>
+            <option>Gujarat</option><option>Uttar Pradesh</option><option>West Bengal</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>City *</label>
+          <input class="form-control" id="city" placeholder="Your city" required>
+        </div>
+        <div class="form-group">
+          <label>Zip Code *</label>
+          <input class="form-control" id="zipCode" type="number" placeholder="6 digit zipCode" required>
+          <!-- <select class="form-control" id="zipCode" required>
+            <option value="">Select Zip</option>
+            <option>452001</option><option>452002</option><option>400001</option>
+            <option>110001</option><option>560001</option><option>600001</option>
+            <option>380001</option><option>302001</option><option>700001</option>
+          </select> -->
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Address Line 1 *</label>
+        <textarea class="form-control" id="address1" rows="2" placeholder="House/Flat no., Street name" required></textarea>
+      </div>
+      <div class="form-group">
+        <label>Address Line 2</label>
+        <textarea class="form-control" id="address2" rows="2" placeholder="Landmark, locality (optional)"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Phone Number * (with country code)</label>
+        <input class="form-control" id="phone" placeholder="+91-9876543210" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Password * (min 10 chars)</label>
+          <input class="form-control" id="password" type="password" placeholder="Min 10 characters" required>
+        </div>
+        <div class="form-group">
+          <label>Confirm Password *</label>
+          <input class="form-control" id="confirmPwd" type="password" placeholder="Repeat password" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg mt-2">Create Account →</button>
+    </form>
+    <p class="center mt-2 text-muted">Already have an account? <a href="index.html">Sign In</a></p>
+  </div>
+</div>
+
+<script src="js/store.js"></script>
+<script src="js/app.js"></script>
+<script>
+  document.getElementById("zipCode").addEventListener('input',(e)=>{
+      e.target.value = e.target.value.replace(/\D/g, "");
+
+      if (e.target.value.length > 6) {
+        e.target.value = e.target.value.slice(0, 6);
+      }
+  })
+document.getElementById('reg-form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const errEl = document.getElementById('reg-error');
+  const sucEl = document.getElementById('reg-success');
+  errEl.classList.add('hidden'); sucEl.classList.add('hidden');
+
+  const name      = document.getElementById('name').value.trim();
+  const email     = document.getElementById('email').value.trim();
+  const country   = document.getElementById('country').value;
+  const state     = document.getElementById('state').value;
+  const city      = document.getElementById('city').value.trim();
+  const address1  = document.getElementById('address1').value.trim();
+  const address2  = document.getElementById('address2').value.trim();
+  const zipCode   = document.getElementById('zipCode').value;
+  const phone     = document.getElementById('phone').value.trim();
+  const password  = document.getElementById('password').value;
+  const confirmPwd= document.getElementById('confirmPwd').value;
+
+  // Validations
+  if (!name || !email || !country || !state || !city || !address1 || !zipCode || !phone || !password || !confirmPwd) {
+    return showErr('Please fill in all required fields.');
+  }
+  if (name.length > 50) return showErr('Name must be max 50 characters.');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('Enter a valid email address.');
+  if (Store.getCustomerByEmail(email)) return showErr('This email is already registered. Please use a different email.');
+  if(! /^(?=(?:.*[a-z]){2,})(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{10,}$/.test([password])) showErr("Invalid password")
+  if (password !== confirmPwd) return showErr('Passwords do not match.');
+
+  if(!/^\+\d{1,3}-\d{10}$/.test(phone)){
+    showErr("Invalid phone number")
+  }
+
+  const customer = Store.addCustomer({ name, email, country, state, city, address1, address2, zipCode, phoneNumber: phone, password: btoa(password) });
+
+  // sucEl.innerHTML = `✅ Account created! Your Customer ID is <strong>${customer.customerId}</strong>. <a href="index.html">Login now →</a>`;
+  // sucEl.classList.remove('hidden');
+  this.reset();
+  showLoginPopup(`✅ Account created! Your Customer ID is <strong>${customer.customerId}</strong>`)
+
+  // function showErr(msg) { errEl.textContent = '⚠️ ' + msg; errEl.classList.remove('hidden'); }
+});
+
+function showLoginPopup(message = "Please login to continue") {
+  // Create overlay
+  const overlay = document.createElement("div");
+  overlay.style.position = "fixed";
+  overlay.style.top = "0";
+  overlay.style.left = "0";
+  overlay.style.width = "100%";
+  overlay.style.height = "100%";
+  overlay.style.background = "rgba(0,0,0,0.7)";
+  overlay.style.display = "flex";
+  overlay.style.justifyContent = "center";
+  overlay.style.alignItems = "center";
+  overlay.style.zIndex = "9999";
+
+  // Create popup box
+  const popup = document.createElement("div");
+  popup.style.background = "#111";
+  popup.style.color = "#fff";
+  popup.style.padding = "25px";
+  popup.style.borderRadius = "10px";
+  popup.style.textAlign = "center";
+  popup.style.boxShadow = "0 0 20px rgba(255,165,0,0.5)";
+  popup.style.minWidth = "280px";
+
+  // Message
+  const text = document.createElement("p");
+  text.innerHTML = message;
+  text.style.marginBottom = "20px";
+
+  // Button
+  const button = document.createElement("button");
+  button.innerText = "Login";
+  button.style.background = "orange";
+  button.style.color = "#000";
+  button.style.border = "none";
+  button.style.padding = "10px 20px";
+  button.style.borderRadius = "5px";
+  button.style.cursor = "pointer";
+  button.style.fontWeight = "bold";
+
+  // Button click (customize this)
+  button.onclick = () => {
+    document.body.removeChild(overlay);
+    console.log("Login clicked");
+    // redirect example:
+    window.location.href = "index.html";
+  };
+
+  // Assemble
+  popup.appendChild(text);
+  popup.appendChild(button);
+  overlay.appendChild(popup);
+  document.body.appendChild(overlay);
+}
+
+
+function showErr(message = "Something went wrong") {
+  // Remove existing error if any
+  const existing = document.getElementById("error-banner");
+  if (existing) existing.remove();
+
+  // Create banner
+  const banner = document.createElement("div");
+  banner.id = "error-banner";
+  banner.innerText = message;
+
+  // Styles
+  banner.style.position = "fixed"; // stays on top
+  banner.style.top = "10px";
+  banner.style.left = "50%";
+  banner.style.transform = "translateX(-50%)";
+  banner.style.background = "rgba(0, 0, 0, 0.8)";
+  banner.style.color = "#ff4d4f";
+  banner.style.padding = "12px 20px";
+  banner.style.borderRadius = "0 0 8px 8px";
+  banner.style.fontWeight = "bold";
+  banner.style.zIndex = "10000";
+  banner.style.boxShadow = "0 2px 10px rgba(0,0,0,0.5)";
+  banner.style.textAlign = "center";
+  banner.style.minWidth = "250px";
+
+  // Add to DOM
+  document.body.appendChild(banner);
+
+  // Auto remove after 3 sec
+  setTimeout(() => {
+    banner.remove();
+  }, 3000);
+}
+</script>
+</body>
+<FOOter>@confirmPwd</FOOter>
+</html>
